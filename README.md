@@ -256,55 +256,6 @@ fusion rate.
 `events.json` embeds the full argument set, so a run is reproducible from its
 own output.
 
-## Known limitations
-
-These are properties of the method, not bugs, and they matter most when
-comparing two experimental conditions. None of them is quantified by the
-toolkit; if a comparison depends on one, it has to be measured separately.
-
-**1. Entry bias.** Particle finding uses `background + THRESHOLD` counts. A
-treatment that makes particles dimmer pushes some below that floor, so they are
-never found and never enter the analysis at all. The surviving particles in the
-dim condition are its brightest ones. A useful check is to re-run at a lower
-threshold and see how many extra particles appear in each condition.
-
-**2. Detection-threshold bias — the important one.** A step is only called
-fusion if it clears `max(min_fuse_jump, min_fuse_jump_ratio · pre)`. At the
-default `min_fuse_jump_ratio = 0.5` that is a 50% rise. If a treatment
-*attenuates* the fluorescence rise, the attenuated events do not appear as
-small events — they do not appear at all, and the events that survive
-necessarily look like the untreated ones. **"The two conditions have similar
-jump sizes" is therefore not evidence that the treatment does nothing**, unless
-the detection floor is low enough that attenuated events would have been kept.
-
-Note also that `min_fuse_jump_ratio` is relative to each particle's own
-pre-step level, so a condition whose particles rest brighter faces a higher
-absolute bar. Two conditions run with identical settings can still be detected
-at different effective strictness.
-
-**3. The noise sigma is not robust, and it is self-contaminated.** `sigma` is
-`np.std()` of the particle's own gradient over the whole window from
-`baseline_start_frame` onward — which includes the fusion step itself. A large
-step inflates the sigma that is then used to judge it, raising its own
-amplitude bar and deflating its own `fuse_sharpness`. Bright, sharp events are
-partly self-suppressed, and how much depends on the trace, so the effective
-strictness varies between particles and between conditions.
-
-**4. There is no QC gate here, deliberately.** The toolkit reports every
-eligible particle and its rejection reason rather than dropping dim ones. If
-you add a post-hoc SNR cut downstream, be aware that in this kind of experiment
-such cuts commonly remove a large majority of detected events, preferentially
-the dim ones — and "dim" may be exactly the effect under study.
-
-**5. The per-frame background is global.** See stage 2 above. Fine for a step
-within one trace; not fine for comparing brightness across the field.
-
-**6. A fixed search window measures "fused within the window", not "fused".**
-If a treatment *delays* fusion, a fixed window shows a reduced fusion fraction
-at equal total fusion. Keep the window the same length and at the same offset
-from the trigger for every movie compared, and check whether events are still
-arriving at the window's end.
-
 ## Repository layout
 
 ```
